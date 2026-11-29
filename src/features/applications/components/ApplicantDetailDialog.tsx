@@ -58,18 +58,28 @@ export function ApplicantDetailDialog({ application, onClose }: ApplicantDetailD
           <div className={styles.body}>
             <ApplicationStatusBadge status={application.status} />
 
-            <ul className={styles.meta}>
-              <li>
-                <Mail aria-hidden="true" size={16} />
-                <a href={`mailto:${application.applicantEmail}`}>
-                  {application.applicantEmail}
-                </a>
-              </li>
-              <li>
-                <MapPin aria-hidden="true" size={16} />
-                {application.applicantLocation}
-              </li>
-            </ul>
+            {application.applicantHeadline && (
+              <p className={styles.headline}>{application.applicantHeadline}</p>
+            )}
+
+            {(application.applicantEmail || application.applicantLocation) && (
+              <ul className={styles.meta}>
+                {application.applicantEmail && (
+                  <li>
+                    <Mail aria-hidden="true" size={16} />
+                    <a href={`mailto:${application.applicantEmail}`}>
+                      {application.applicantEmail}
+                    </a>
+                  </li>
+                )}
+                {application.applicantLocation && (
+                  <li>
+                    <MapPin aria-hidden="true" size={16} />
+                    {application.applicantLocation}
+                  </li>
+                )}
+              </ul>
+            )}
 
             <dl className={styles.summary}>
               <div>
@@ -80,14 +90,16 @@ export function ApplicantDetailDialog({ application, onClose }: ApplicantDetailD
                   </time>
                 </dd>
               </div>
-              <div>
-                <dt>Terakhir diperbarui</dt>
-                <dd>
-                  <time dateTime={application.updatedAt}>
-                    {formatDateTime(application.updatedAt)}
-                  </time>
-                </dd>
-              </div>
+              {application.updatedAt && (
+                <div>
+                  <dt>Terakhir diperbarui</dt>
+                  <dd>
+                    <time dateTime={application.updatedAt}>
+                      {formatDateTime(application.updatedAt)}
+                    </time>
+                  </dd>
+                </div>
+              )}
               <div>
                 <dt>ID Lamaran</dt>
                 <dd>{application.id}</dd>
@@ -97,16 +109,20 @@ export function ApplicantDetailDialog({ application, onClose }: ApplicantDetailD
             <section className={styles.section}>
               <h3 className={styles.sectionTitle}>Cover Letter</h3>
               <div className={styles.coverLetter}>
-                {application.coverLetter.split('\n').map((paragraph, index) => (
-                  <p key={index}>{paragraph}</p>
-                ))}
+                {application.coverLetter.trim() ? (
+                  application.coverLetter.split('\n').map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))
+                ) : (
+                  <p>Pelamar tidak menyertakan cover letter.</p>
+                )}
               </div>
             </section>
 
             <section className={styles.section}>
               <h3 className={styles.sectionTitle}>Dokumen</h3>
               <p id={documentsNoteId} className={styles.visuallyHidden}>
-                Pratinjau dokumen akan tersedia setelah layanan dokumen terhubung.
+                Unduhan CV pelamar untuk perusahaan belum tersedia di layanan backend.
               </p>
               <ul className={styles.documents}>
                 {application.documents.map((document) => (

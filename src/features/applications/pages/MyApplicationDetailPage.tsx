@@ -167,7 +167,7 @@ function ApplicationDetail({
             <ApplicationStatusBadge status={application.status} />
           </div>
 
-          <p className={styles.meta}>{metaParts.join('  •  ')}</p>
+          {metaParts.length > 0 && <p className={styles.meta}>{metaParts.join('  •  ')}</p>}
 
           <Link
             to={generatePath(routePaths.jobDetail, { id: application.jobId })}
@@ -261,14 +261,16 @@ function ApplicationDetail({
                 </time>
               </dd>
             </div>
-            <div>
-              <dt>Terakhir diperbarui</dt>
-              <dd>
-                <time dateTime={application.updatedAt}>
-                  {formatDate(application.updatedAt)}
-                </time>
-              </dd>
-            </div>
+            {application.updatedAt && (
+              <div>
+                <dt>Terakhir diperbarui</dt>
+                <dd>
+                  <time dateTime={application.updatedAt}>
+                    {formatDate(application.updatedAt)}
+                  </time>
+                </dd>
+              </div>
+            )}
             <div>
               <dt>ID Lamaran</dt>
               <dd>{application.id}</dd>
@@ -301,7 +303,9 @@ function ApplicationDetail({
           </span>
           <div className={styles.companyInfo}>
             <h2 className={styles.companyName}>{application.companyName}</h2>
-            <p className={styles.industry}>{application.companyIndustry}</p>
+            {application.companyIndustry && (
+              <p className={styles.industry}>{application.companyIndustry}</p>
+            )}
           </div>
           <p id={companyNoteId} className={styles.visuallyHidden}>
             Halaman profil perusahaan untuk pelamar belum tersedia.

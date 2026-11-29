@@ -2,11 +2,11 @@ import { CalendarHeart } from 'lucide-react'
 import { useState } from 'react'
 import { Badge } from '../../../design-system/components'
 import type { CareerEvent } from '../types/event.types'
-import { eventCategoryLabels } from '../utils/eventFormat'
+import { eventCategoryLabel } from '../utils/eventFormat'
 import styles from './EventCover.module.css'
 
 interface EventCoverProps {
-  event: Pick<CareerEvent, 'title' | 'category' | 'isGirlBossEvent' | 'coverImageUrl'>
+  event: Pick<CareerEvent, 'title' | 'category' | 'categoryLabel' | 'isGirlBossEvent' | 'coverImageUrl'>
   size?: 'card' | 'hero'
 }
 
@@ -39,7 +39,7 @@ export function EventCover({ event, size = 'card' }: EventCoverProps) {
           <Badge className={[styles.badge, styles.girlboss].join(' ')}>GirlBoss Event</Badge>
         )}
         <Badge className={[styles.badge, styles.category].join(' ')}>
-          {eventCategoryLabels[event.category]}
+          {eventCategoryLabel(event)}
         </Badge>
       </div>
     </div>

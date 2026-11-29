@@ -103,7 +103,12 @@ export function CompanyInfoForm({ info, onDirtyChange }: CompanyInfoFormProps) {
             {(controlProps) => (
               <Select {...controlProps} {...register('industry')} disabled={readOnly}>
                 <option value="">Pilih industri</option>
-                {industryOptions.map((option) => (
+                {/* Industri dari backend berupa teks bebas (mis. hasil registrasi);
+                    tetap tampilkan bila tidak ada di daftar pilihan. */}
+                {(info.industry && !industryOptions.includes(info.industry)
+                  ? [info.industry, ...industryOptions]
+                  : industryOptions
+                ).map((option) => (
                   <option key={option} value={option}>
                     {option}
                   </option>

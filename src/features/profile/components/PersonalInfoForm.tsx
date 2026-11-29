@@ -45,8 +45,11 @@ export function PersonalInfoForm({ personal, onDirtyChange }: PersonalInfoFormPr
           setIsEditing(false)
           setStatus({ type: 'success', message: 'Info pribadi berhasil disimpan.' })
         },
-        onError: () =>
-          setStatus({ type: 'error', message: 'Gagal menyimpan. Coba lagi.' }),
+        onError: (error) =>
+          setStatus({
+            type: 'error',
+            message: error.message || 'Gagal menyimpan. Coba lagi.',
+          }),
       },
     )
   })
@@ -116,9 +119,16 @@ export function PersonalInfoForm({ personal, onDirtyChange }: PersonalInfoFormPr
         <hr className={styles.divider} />
 
         <div className={[styles.grid2, readOnly ? styles.readOnly : ''].filter(Boolean).join(' ')}>
-          <FormField id="profile-name" label="Nama Lengkap" required error={errors.fullName?.message}>
+          <FormField
+            id="profile-name"
+            label="Nama Lengkap"
+            required
+            hint="Nama mengikuti akun dan belum dapat diubah di sini"
+            error={errors.fullName?.message}
+          >
             {(controlProps) => (
-              <Input {...controlProps} {...register('fullName')} readOnly={readOnly} autoComplete="name" />
+              // Backend belum menyediakan perubahan nama, jadi selalu read-only.
+              <Input {...controlProps} {...register('fullName')} readOnly autoComplete="name" />
             )}
           </FormField>
 

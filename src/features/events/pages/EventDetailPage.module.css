@@ -369,3 +369,8 @@ button.brandOutline {
     grid-template-columns: 1fr;
   }
 }
+
+button.dangerOutline {
+  color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 40%, var(--color-surface));
+}

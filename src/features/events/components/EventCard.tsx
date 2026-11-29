@@ -4,9 +4,11 @@ import { Link, useNavigate } from 'react-router'
 import { Badge, Button, Card } from '../../../design-system/components'
 import type { CareerEventWithParticipation } from '../types/event.types'
 import {
+  eventRegistrationAvailable,
   formatEventDate,
   formatEventTimeRange,
   hasEventEnded,
+  hasQuota,
   isEventFull,
 } from '../utils/eventFormat'
 import { EventCover } from './EventCover'
@@ -22,7 +24,11 @@ export function EventCard({ event, detailPath }: EventCardProps) {
   const titleId = useId()
   const isFull = isEventFull(event)
   const isEnded = hasEventEnded(event)
-  const organizer = event.isGirlBossEvent ? event.organizer : `by ${event.organizer}`
+  const organizer = event.organizer
+    ? event.isGirlBossEvent
+      ? event.organizer
+      : `by ${event.organizer}`
+    : ''
 
   let status = null
   if (event.participation.isRegistered) {
@@ -43,7 +49,7 @@ export function EventCard({ event, detailPath }: EventCardProps) {
             {event.title}
           </Link>
         </h3>
-        <p className={styles.summary}>{event.summary}</p>
+        {event.summary && <p className={styles.summary}>{event.summary}</p>}
 
         <ul className={styles.meta}>
           <li>
@@ -54,32 +60,45 @@ export function EventCard({ event, detailPath }: EventCardProps) {
             <Clock aria-hidden="true" size={16} />
             {formatEventTimeRange(event)}
           </li>
-          <li>
-            <Video aria-hidden="true" size={16} />
-            {event.location}
-          </li>
-          <li>
-            <Building2 aria-hidden="true" size={16} />
-            {organizer}
-          </li>
+          {event.location && (
+            <li>
+              <Video aria-hidden="true" size={16} />
+              {event.location}
+            </li>
+          )}
+          {organizer && (
+            <li>
+              <Building2 aria-hidden="true" size={16} />
+              {organizer}
+            </li>
+          )}
         </ul>
 
         <div className={styles.footer}>
-          <span className={styles.capacity}>
-            <Users aria-hidden="true" size={16} />
-            <span>
-              {event.registeredCount}/{event.capacity}
-              <span className={styles.visuallyHidden}> peserta terdaftar</span>
+          {hasQuota(event) ? (
+            <span className={styles.capacity}>
+              <Users aria-hidden="true" size={16} />
+              <span>
+                {event.registeredCount}/{event.capacity}
+                <span className={styles.visuallyHidden}> peserta terdaftar</span>
+              </span>
             </span>
-          </span>
+          ) : (
+            <span />
+          )}
           {status ?? (
             <Button
               size="small"
               className={styles.action}
               onClick={() => navigate(detailPath)}
-              aria-label={`Daftar ${event.title}`}
+              aria-label={
+                eventRegistrationAvailable
+                  ? `Daftar ${event.title}`
+                  : `Lihat detail ${event.title}`
+              }
             >
-              Daftar
+              {/* Pendaftaran belum tersedia di backend → arahkan ke detail. */}
+              {eventRegistrationAvailable ? 'Daftar' : 'Lihat Detail'}
             </Button>
           )}
         </div>

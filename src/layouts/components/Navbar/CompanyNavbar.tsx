@@ -53,6 +53,11 @@ export function CompanyNavbar() {
           to: routePaths.company.applications,
           end: true,
         },
+        {
+          label: 'Event Saya',
+          to: routePaths.company.events,
+          end: true,
+        },
       ]}
       responsiveMenu
     />

@@ -62,9 +62,32 @@ export function isActiveStatus(status: ApplicationStatus) {
   return status === 'submitted' || status === 'reviewed' || status === 'interview'
 }
 
+/**
+ * Transisi status yang diizinkan backend untuk perusahaan
+ * (PATCH /api/company/applications/:id/status). Diterima & Ditolak final.
+ */
+export const companyStatusTransitions: Record<ApplicationStatus, readonly ApplicationStatus[]> = {
+  submitted: ['reviewed', 'rejected'],
+  reviewed: ['interview', 'accepted', 'rejected'],
+  interview: ['accepted', 'rejected'],
+  accepted: [],
+  rejected: [],
+}
+
+/** Pilihan status untuk dropdown: status saat ini + transisi yang diizinkan. */
+export function companyStatusOptions(current: ApplicationStatus): ApplicationStatus[] {
+  return [current, ...companyStatusTransitions[current]]
+}
+
+/**
+ * Backend belum menyediakan endpoint pembatalan lamaran, sehingga tombol
+ * "Batalkan" disembunyikan. Ubah ke true saat endpoint tersedia.
+ */
+export const applicationCancellationAvailable = false
+
 /** Lamaran hanya dapat dibatalkan sebelum masuk tahap wawancara. */
 export function canCancelApplication(status: ApplicationStatus) {
-  return status === 'submitted' || status === 'reviewed'
+  return applicationCancellationAvailable && (status === 'submitted' || status === 'reviewed')
 }
 
 export function matchesFilter(

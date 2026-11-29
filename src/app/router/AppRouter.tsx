@@ -23,6 +23,7 @@ import MyApplicationDetailPage from '../../features/applications/pages/MyApplica
 import ApplicantEventsPage from '../../features/events/pages/ApplicantEventsPage'
 import EventDetailPage from '../../features/events/pages/EventDetailPage'
 import PublicEventsPage from '../../features/events/pages/PublicEventsPage'
+import CompanyEventsPage from '../../features/events/pages/CompanyEventsPage'
 import CvAnalyzerPage from '../../features/cv-analyzer/pages/CvAnalyzerPage'
 import InterviewPage from '../../features/interview/pages/InterviewPage'
 import ApplicantProfilePage from '../../features/profile/pages/ApplicantProfilePage'
@@ -119,6 +120,10 @@ export function AppRouter() {
               <Route
                 path={routePaths.company.applications}
                 element={<IncomingApplicationsPage />}
+              />
+              <Route
+                path={routePaths.company.events}
+                element={<CompanyEventsPage />}
               />
               <Route
                 path={routePaths.company.profile}

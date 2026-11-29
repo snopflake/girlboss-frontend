@@ -2,16 +2,11 @@ import { Eye } from 'lucide-react'
 import { IconButton, Select } from '../../../design-system/components'
 import type { ApplicationStatus } from '../types/application.types'
 import type { IncomingApplication } from '../types/incomingApplication.types'
-import { applicationStatusLabels } from '../utils/applicationStatus'
+import { applicationStatusLabels, companyStatusOptions } from '../utils/applicationStatus'
 import { formatLongDate } from '../utils/formatDate'
 import { ApplicationStatusBadge } from './ApplicationStatusBadge'
 import tones from './buttonTones.module.css'
 import styles from './IncomingApplicationsTable.module.css'
-
-const statusOptions = Object.entries(applicationStatusLabels) as [
-  ApplicationStatus,
-  string,
-][]
 
 interface IncomingApplicationsTableProps {
   applications: IncomingApplication[]
@@ -51,13 +46,17 @@ export function IncomingApplicationsTable({
         <tbody>
           {applications.map((application) => {
             const isUpdating = updatingId === application.id
+            const options = companyStatusOptions(application.status)
+            const isFinal = options.length === 1
 
             return (
               <tr key={application.id} aria-busy={isUpdating || undefined}>
                 <th scope="row" className={styles.applicantCell}>
                   <span className={styles.applicant}>
                     <span className={styles.name}>{application.applicantName}</span>
-                    <span className={styles.email}>{application.applicantEmail}</span>
+                    <span className={styles.email}>
+                      {application.applicantEmail ?? application.applicantHeadline ?? ''}
+                    </span>
                   </span>
                 </th>
                 <td>{application.jobTitle}</td>
@@ -81,9 +80,14 @@ export function IncomingApplicationsTable({
                     />
                     <div className={styles.statusSelect}>
                       <Select
-                        aria-label={`Ubah status lamaran ${application.applicantName}`}
+                        aria-label={
+                          isFinal
+                            ? `Status lamaran ${application.applicantName} sudah final`
+                            : `Ubah status lamaran ${application.applicantName}`
+                        }
+                        title={isFinal ? 'Status Diterima/Ditolak sudah final' : undefined}
                         value={application.status}
-                        disabled={isUpdating}
+                        disabled={isUpdating || isFinal}
                         onChange={(event) =>
                           onStatusChange(
                             application,
@@ -91,9 +95,10 @@ export function IncomingApplicationsTable({
                           )
                         }
                       >
-                        {statusOptions.map(([value, label]) => (
+                        {/* Hanya transisi yang diizinkan backend yang bisa dipilih. */}
+                        {options.map((value) => (
                           <option key={value} value={value}>
-                            {label}
+                            {applicationStatusLabels[value]}
                           </option>
                         ))}
                       </Select>

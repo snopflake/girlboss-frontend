@@ -21,12 +21,21 @@ import { Button, Card } from '../../../design-system/components'
 import { EventCover } from '../components/EventCover'
 import { EventsSkeleton } from '../components/EventsSkeleton'
 import { EventsStateCard } from '../components/EventsStateCard'
-import { useEvent, useRegisterForEvent, useToggleSavedEvent } from '../hooks/useEvents'
+import { eventRegistrationErrorMessage } from '../api/eventRegistrationsApi'
+import {
+  useCancelEventRegistration,
+  useEvent,
+  useRegisterForEvent,
+  useToggleSavedEvent,
+} from '../hooks/useEvents'
 import type { CareerEventWithParticipation } from '../types/event.types'
 import {
+  eventRegistrationAvailable,
+  eventSavingAvailable,
   formatEventDate,
   formatEventTimeRange,
   hasEventEnded,
+  hasQuota,
   isEventFull,
   remainingSlots,
 } from '../utils/eventFormat'
@@ -123,28 +132,36 @@ function EventDetail({
             <Fact icon={Clock} label="Waktu">
               {formatEventTimeRange(event)}
             </Fact>
-            <Fact icon={Video} label="Lokasi">
-              {event.location}
-            </Fact>
-            <Fact icon={Building2} label="Organizer">
-              {event.organizer}
-            </Fact>
+            {event.location && (
+              <Fact icon={Video} label="Lokasi">
+                {event.location}
+              </Fact>
+            )}
+            {event.organizer && (
+              <Fact icon={Building2} label="Organizer">
+                {event.organizer}
+              </Fact>
+            )}
           </dl>
 
-          <DetailSection title="Tentang Event" large>
-            <p className={styles.paragraph}>{event.description}</p>
-          </DetailSection>
+          {event.description && (
+            <DetailSection title="Tentang Event" large>
+              <p className={styles.paragraph}>{event.description}</p>
+            </DetailSection>
+          )}
 
-          <DetailSection title="Agenda">
-            <ul className={styles.checkList}>
-              {event.agenda.map((item) => (
-                <li key={item}>
-                  <CircleCheck aria-hidden="true" size={16} className={styles.brandIcon} />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </DetailSection>
+          {event.agenda.length > 0 && (
+            <DetailSection title="Agenda">
+              <ul className={styles.checkList}>
+                {event.agenda.map((item) => (
+                  <li key={item}>
+                    <CircleCheck aria-hidden="true" size={16} className={styles.brandIcon} />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </DetailSection>
+          )}
 
           {event.speakers.length > 0 && (
             <DetailSection title="Pembicara">
@@ -164,24 +181,28 @@ function EventDetail({
             </DetailSection>
           )}
 
-          <DetailSection title="Yang Perlu Disiapkan">
-            <ul className={styles.bulletList}>
-              {event.preparations.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </DetailSection>
+          {event.preparations.length > 0 && (
+            <DetailSection title="Yang Perlu Disiapkan">
+              <ul className={styles.bulletList}>
+                {event.preparations.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </DetailSection>
+          )}
 
-          <DetailSection title="Apa yang Akan Anda Dapatkan">
-            <ul className={styles.checkList}>
-              {event.benefits.map((item) => (
-                <li key={item}>
-                  <CircleCheck aria-hidden="true" size={16} className={styles.successIcon} />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </DetailSection>
+          {event.benefits.length > 0 && (
+            <DetailSection title="Apa yang Akan Anda Dapatkan">
+              <ul className={styles.checkList}>
+                {event.benefits.map((item) => (
+                  <li key={item}>
+                    <CircleCheck aria-hidden="true" size={16} className={styles.successIcon} />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </DetailSection>
+          )}
         </Card>
       </div>
 
@@ -233,6 +254,7 @@ function RegistrationCard({ event }: { event: CareerEventWithParticipation }) {
   const { user, role, status } = useAuth()
   const navigate = useNavigate()
   const registerMutation = useRegisterForEvent()
+  const cancelMutation = useCancelEventRegistration()
   const saveMutation = useToggleSavedEvent()
   const [shareMessage, setShareMessage] = useState<string | null>(null)
   const noteId = useId()
@@ -243,7 +265,12 @@ function RegistrationCard({ event }: { event: CareerEventWithParticipation }) {
   const isFull = isEventFull(event)
   const isEnded = hasEventEnded(event)
   const slots = remainingSlots(event)
-  const fillPercent = Math.min(100, Math.round((event.registeredCount / event.capacity) * 100))
+  const quota = hasQuota(event)
+    ? { capacity: event.capacity, registered: event.registeredCount }
+    : null
+  const fillPercent = quota
+    ? Math.min(100, Math.round((quota.registered / Math.max(1, quota.capacity)) * 100))
+    : 0
 
   function goToLogin() {
     navigate(routePaths.login)
@@ -251,7 +278,14 @@ function RegistrationCard({ event }: { event: CareerEventWithParticipation }) {
 
   function register() {
     if (!user) return goToLogin()
+    cancelMutation.reset()
     registerMutation.mutate({ eventId: event.id, userId: user.id })
+  }
+
+  function cancelRegistration() {
+    if (!window.confirm(`Batalkan pendaftaran untuk "${event.title}"?`)) return
+    registerMutation.reset()
+    cancelMutation.mutate({ eventId: event.id })
   }
 
   function toggleSave() {
@@ -263,7 +297,7 @@ function RegistrationCard({ event }: { event: CareerEventWithParticipation }) {
     const url = window.location.href
     try {
       if (navigator.share) {
-        await navigator.share({ title: event.title, text: event.summary, url })
+        await navigator.share({ title: event.title, text: event.summary || event.title, url })
         return
       }
       await navigator.clipboard.writeText(url)
@@ -275,10 +309,16 @@ function RegistrationCard({ event }: { event: CareerEventWithParticipation }) {
   }
 
   let primaryLabel = `Daftar Sekarang${event.isFree ? ' - Gratis' : ''}`
-  let primaryDisabled = registerMutation.isPending
+  let primaryDisabled = registerMutation.isPending || cancelMutation.isPending
   let note: string | null = null
 
-  if (isRegistered) {
+  if (!eventRegistrationAvailable) {
+    primaryLabel = isEnded ? 'Event Telah Selesai' : 'Pendaftaran Belum Tersedia'
+    primaryDisabled = true
+    note = isEnded
+      ? null
+      : 'Pendaftaran event melalui GirlBoss belum tersedia. Pantau informasi dari penyelenggara.'
+  } else if (isRegistered) {
     primaryLabel = 'Sudah Terdaftar'
     primaryDisabled = true
   } else if (isEnded) {
@@ -289,7 +329,7 @@ function RegistrationCard({ event }: { event: CareerEventWithParticipation }) {
     primaryDisabled = true
   } else if (isGuest) {
     primaryLabel = 'Masuk untuk Mendaftar'
-    note = 'Masuk sebagai pelamar untuk mendaftar dan menyimpan event.'
+    note = 'Masuk sebagai pelamar untuk mendaftar event.'
   } else if (!isApplicant) {
     primaryDisabled = true
     note = 'Pendaftaran event hanya tersedia untuk akun pelamar.'
@@ -297,44 +337,46 @@ function RegistrationCard({ event }: { event: CareerEventWithParticipation }) {
     primaryLabel = 'Mendaftarkan…'
   }
 
-  const canSave = isGuest || isApplicant
+  const canSave = eventSavingAvailable && (isGuest || isApplicant)
+  const canCancel = eventRegistrationAvailable && isApplicant && isRegistered && !isEnded
+  const mutationError = registerMutation.error ?? cancelMutation.error
 
   return (
     <Card variant="outlined" className={styles.registration}>
-      <div className={styles.quota}>
-        <div className={styles.quotaRow}>
-          <span>Pendaftar</span>
-          <span className={styles.quotaValue}>
-            {event.registeredCount}/{event.capacity}
+      {quota && (
+        <div className={styles.quota}>
+          <div className={styles.quotaRow}>
+            <span>Pendaftar</span>
+            <span className={styles.quotaValue}>
+              {quota.registered}/{quota.capacity}
+            </span>
+          </div>
+          <div
+            className={styles.progress}
+            role="progressbar"
+            aria-label="Kuota pendaftar terisi"
+            aria-valuemin={0}
+            aria-valuemax={quota.capacity}
+            aria-valuenow={quota.registered}
+            aria-valuetext={`${quota.registered} dari ${quota.capacity} peserta`}
+          >
+            <span className={styles.progressFill} style={{ width: `${fillPercent}%` }} />
+          </div>
+          <span className={styles.slots}>
+            {slots ? `${slots} slot tersisa` : 'Tidak ada slot tersisa'}
           </span>
         </div>
-        <div
-          className={styles.progress}
-          role="progressbar"
-          aria-label="Kuota pendaftar terisi"
-          aria-valuemin={0}
-          aria-valuemax={event.capacity}
-          aria-valuenow={event.registeredCount}
-          aria-valuetext={`${event.registeredCount} dari ${event.capacity} peserta`}
-        >
-          <span className={styles.progressFill} style={{ width: `${fillPercent}%` }} />
-        </div>
-        <span className={styles.slots}>
-          {slots > 0 ? `${slots} slot tersisa` : 'Tidak ada slot tersisa'}
-        </span>
-      </div>
+      )}
 
       {isRegistered && (
         <p className={styles.successNote} role="status">
           <CircleCheck aria-hidden="true" size={16} />
-          Kamu sudah terdaftar. Detail akses akan dikirim ke email.
+          Kamu sudah terdaftar di event ini.
         </p>
       )}
-      {registerMutation.isError && (
+      {mutationError && (
         <p className={styles.errorNote} role="alert">
-          {registerMutation.error instanceof Error
-            ? registerMutation.error.message
-            : 'Pendaftaran gagal. Coba lagi.'}
+          {eventRegistrationErrorMessage(mutationError)}
         </p>
       )}
 
@@ -350,6 +392,17 @@ function RegistrationCard({ event }: { event: CareerEventWithParticipation }) {
         <p id={noteId} className={styles.note}>
           {note}
         </p>
+      )}
+      {canCancel && (
+        <Button
+          variant="outline"
+          size="small"
+          className={[styles.dangerOutline, styles.fullWidth].join(' ')}
+          onClick={cancelRegistration}
+          disabled={cancelMutation.isPending || registerMutation.isPending}
+        >
+          {cancelMutation.isPending ? 'Membatalkan…' : 'Batalkan Pendaftaran'}
+        </Button>
       )}
 
       <div className={styles.secondaryActions}>

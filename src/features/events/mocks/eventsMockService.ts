@@ -101,7 +101,7 @@ export async function registerForEventMock(input: {
   participations.set(key, { ...current, isRegistered: true })
   events = events.map((item) =>
     item.id === input.eventId
-      ? { ...item, registeredCount: item.registeredCount + 1 }
+      ? { ...item, registeredCount: (item.registeredCount ?? 0) + 1 }
       : item,
   )
 }

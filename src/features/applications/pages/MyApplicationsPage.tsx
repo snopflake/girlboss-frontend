@@ -48,7 +48,10 @@ function sortApplications(items: MyApplication[], sort: ApplicationSort) {
     case 'oldest':
       return sorted.sort((a, b) => time(a.submittedAt) - time(b.submittedAt))
     case 'recentlyUpdated':
-      return sorted.sort((a, b) => time(b.updatedAt) - time(a.updatedAt))
+      // Tanpa waktu pembaruan dari backend, gunakan waktu pengiriman.
+      return sorted.sort(
+        (a, b) => time(b.updatedAt ?? b.submittedAt) - time(a.updatedAt ?? a.submittedAt),
+      )
   }
 }
 

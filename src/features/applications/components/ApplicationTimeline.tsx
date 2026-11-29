@@ -22,7 +22,8 @@ export function ApplicationTimeline({ application }: { application: MyApplicatio
 
         let description = 'Belum dimulai'
         if (isReached) {
-          description = date ? formatDateTime(date) : 'Dilewati'
+          // Backend hanya mencatat waktu kirim; tahap lain yang sudah dilalui ditandai "Selesai".
+          description = date ? formatDateTime(date) : 'Selesai'
           if (stage === 'decision') {
             description = `${applicationStatusLabels[application.status]} • ${description}`
           }

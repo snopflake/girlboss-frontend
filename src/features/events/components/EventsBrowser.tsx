@@ -35,7 +35,8 @@ export function EventsBrowser({ getDetailPath, initialView = 'list' }: EventsBro
       'career-fair': 0,
       networking: 0,
     }
-    for (const event of events) result[event.category] += 1
+    // Kategori bebas dari backend ('other') hanya dihitung di "Semua Event".
+    for (const event of events) if (event.category !== 'other') result[event.category] += 1
     return result
   }, [events])
 

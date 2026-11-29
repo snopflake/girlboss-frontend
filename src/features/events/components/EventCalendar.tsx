@@ -20,7 +20,7 @@ interface EventCalendarProps {
 
 function initialMonth(events: CareerEvent[]) {
   const now = new Date()
-  const upcoming = events.find((event) => new Date(event.endsAt) >= now)
+  const upcoming = events.find((event) => new Date(event.endsAt ?? event.startsAt) >= now)
   if (upcoming) {
     const { year, month } = eventCalendarDate(upcoming.startsAt)
     return { year, month }

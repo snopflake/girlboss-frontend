@@ -7,6 +7,15 @@ export const eventCategoryLabels: Record<EventCategory, string> = {
   networking: 'Networking',
 }
 
+/** Pendaftaran event tersedia di backend (POST/DELETE /api/events/:id/registrations). */
+export const eventRegistrationAvailable = true
+
+/**
+ * Backend belum menyediakan endpoint simpan event, sehingga tombol Simpan
+ * dinonaktifkan. Ubah ke true saat endpoint tersedia.
+ */
+export const eventSavingAvailable = false
+
 const timeZone = 'Asia/Jakarta'
 
 const longDate = new Intl.DateTimeFormat('id-ID', {
@@ -34,10 +43,29 @@ export function formatEventDate(value: string) {
   return longDate.format(new Date(value))
 }
 
-/** Contoh: "14:00 - 16:00 WIB" */
+/** Contoh: "14:00 - 16:00 WIB", atau "14:00 WIB" bila waktu selesai tidak ada. */
 export function formatEventTimeRange(event: Pick<CareerEvent, 'startsAt' | 'endsAt'>) {
   const format = (value: string) => time.format(new Date(value)).replace('.', ':')
-  return `${format(event.startsAt)} - ${format(event.endsAt)} WIB`
+  return event.endsAt
+    ? `${format(event.startsAt)} - ${format(event.endsAt)} WIB`
+    : `${format(event.startsAt)} WIB`
+}
+
+/** Label kategori; kategori bebas dari backend ditampilkan apa adanya. */
+export function eventCategoryLabel(event: Pick<CareerEvent, 'category' | 'categoryLabel'>) {
+  return event.category === 'other'
+    ? event.categoryLabel || 'Event'
+    : eventCategoryLabels[event.category]
+}
+
+/** Kuota diketahui bila backend mengirim kapasitas & jumlah pendaftar. */
+export function hasQuota(
+  event: Pick<CareerEvent, 'capacity' | 'registeredCount'>,
+): event is Pick<CareerEvent, 'capacity' | 'registeredCount'> & {
+  capacity: number
+  registeredCount: number
+} {
+  return event.capacity !== null && event.registeredCount !== null
 }
 
 /** Contoh: "Oktober 2025" */
@@ -62,7 +90,9 @@ export function eventCalendarDate(value: string) {
   return { year: parts.year, month: parts.month - 1, day: parts.day }
 }
 
+/** Sisa slot; null bila kuota tidak diketahui. */
 export function remainingSlots(event: Pick<CareerEvent, 'capacity' | 'registeredCount'>) {
+  if (!hasQuota(event)) return null
   return Math.max(0, event.capacity - event.registeredCount)
 }
 
@@ -70,6 +100,10 @@ export function isEventFull(event: Pick<CareerEvent, 'capacity' | 'registeredCou
   return remainingSlots(event) === 0
 }
 
-export function hasEventEnded(event: Pick<CareerEvent, 'endsAt'>, now = Date.now()) {
-  return new Date(event.endsAt).getTime() < now
+/** Tanpa waktu selesai, event dianggap selesai setelah waktu mulai lewat. */
+export function hasEventEnded(
+  event: Pick<CareerEvent, 'startsAt' | 'endsAt'>,
+  now = Date.now(),
+) {
+  return new Date(event.endsAt ?? event.startsAt).getTime() < now
 }

@@ -18,7 +18,12 @@ export function useSectionSave<TData, TChanges>(
         onSaved(data)
         setStatus({ type: 'success', message: successMessage })
       },
-      onError: () => setStatus({ type: 'error', message: 'Gagal menyimpan. Coba lagi.' }),
+      onError: (error) =>
+        setStatus({
+          type: 'error',
+          // Tampilkan pesan dari server (mis. validasi atau sesi habis) bila ada.
+          message: error.message || 'Gagal menyimpan. Coba lagi.',
+        }),
     })
   }
 

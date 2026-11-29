@@ -31,7 +31,8 @@ export interface MyApplication {
   salaryRange: string | null
   status: ApplicationStatus
   submittedAt: string
-  updatedAt: string
+  /** Null bila backend tidak menyediakan waktu pembaruan terakhir. */
+  updatedAt: string | null
   /** Waktu tiap tahapan dicapai; tahapan yang belum dicapai tidak memiliki nilai. */
   stageDates: Partial<Record<ApplicationStage, string>>
   documents: ApplicationDocument[]

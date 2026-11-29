@@ -92,8 +92,9 @@ export default function IncomingApplicationsPage() {
       .filter(
         (item) =>
           !keyword ||
-          item.applicantName.toLowerCase().includes(keyword) ||
-          item.applicantEmail.toLowerCase().includes(keyword),
+          [item.applicantName, item.applicantHeadline, item.applicantEmail].some((value) =>
+            value?.toLowerCase().includes(keyword),
+          ),
       )
       .filter((item) => position === allPositions || item.jobId === position)
       .filter((item) => statusFilter === 'all' || item.status === statusFilter)
@@ -192,12 +193,12 @@ export default function IncomingApplicationsPage() {
         <Card variant="outlined" className={styles.filters} role="search">
           <div className={styles.field}>
             <label htmlFor={searchId} className={styles.visuallyHidden}>
-              Cari nama atau email pelamar
+              Cari nama atau headline pelamar
             </label>
             <Input
               id={searchId}
               type="search"
-              placeholder="Cari nama atau email pelamar..."
+              placeholder="Cari nama atau headline pelamar..."
               value={search}
               onChange={(event) => {
                 setSearch(event.target.value)

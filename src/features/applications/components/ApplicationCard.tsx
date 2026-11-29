@@ -37,14 +37,18 @@ export function ApplicationCard({
         <p className={styles.company}>{application.companyName}</p>
 
         <ul className={styles.meta}>
-          <li>
-            <MapPin aria-hidden="true" size={16} />
-            {application.location}
-          </li>
-          <li>
-            <BriefcaseBusiness aria-hidden="true" size={16} />
-            {application.employmentType}
-          </li>
+          {application.location && (
+            <li>
+              <MapPin aria-hidden="true" size={16} />
+              {application.location}
+            </li>
+          )}
+          {application.employmentType && (
+            <li>
+              <BriefcaseBusiness aria-hidden="true" size={16} />
+              {application.employmentType}
+            </li>
+          )}
           <li>
             <CalendarDays aria-hidden="true" size={16} />
             Dikirim{' '}
@@ -56,12 +60,14 @@ export function ApplicationCard({
 
         <ApplicationProgress status={application.status} />
 
-        <p className={styles.updated}>
-          Terakhir diperbarui{' '}
-          <time dateTime={application.updatedAt}>
-            {formatRelative(application.updatedAt)}
-          </time>
-        </p>
+        {application.updatedAt && (
+          <p className={styles.updated}>
+            Terakhir diperbarui{' '}
+            <time dateTime={application.updatedAt}>
+              {formatRelative(application.updatedAt)}
+            </time>
+          </p>
+        )}
       </div>
 
       <div className={styles.aside}>

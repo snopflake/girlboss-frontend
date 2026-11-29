@@ -26,6 +26,7 @@ export const routePaths = {
     newJob: '/company/jobs/new',
     editJob: '/company/jobs/:id/edit',
     applications: '/company/applications',
+    events: '/company/events',
     profile: '/company/profile',
   },
   admin: {

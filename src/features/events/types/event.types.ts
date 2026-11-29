@@ -12,19 +12,24 @@ export interface CareerEvent {
   title: string
   summary: string
   description: string
-  category: EventCategory
+  /** 'other' untuk kategori bebas dari backend yang tidak dikenali. */
+  category: EventCategory | 'other'
+  /** Label kategori asli dari backend (dipakai bila category = 'other'). */
+  categoryLabel?: string
   /** Event yang diselenggarakan langsung oleh tim GirlBoss. */
   isGirlBossEvent: boolean
-  /** ISO datetime mulai & selesai. */
+  /** ISO datetime mulai & selesai (backend belum mengirim waktu selesai → null). */
   startsAt: string
-  endsAt: string
+  endsAt: string | null
   location: string
   organizer: string
   /** URL sampul dari data; kosong → tampilkan placeholder. */
   coverImageUrl: string | null
-  capacity: number
-  registeredCount: number
-  isFree: boolean
+  /** Null bila backend belum menyediakan kuota/jumlah pendaftar. */
+  capacity: number | null
+  registeredCount: number | null
+  /** Null bila informasi biaya belum tersedia. */
+  isFree: boolean | null
   agenda: string[]
   speakers: EventSpeaker[]
   preparations: string[]
