@@ -4,7 +4,10 @@ import {
   AuthApiError,
   getStoredAccessToken,
 } from '../../auth/api/authApi'
-import type { MyApplication } from '../types/application.types'
+import type {
+  ApplicationStatus,
+  MyApplication,
+} from '../types/application.types'
 import {
   backendStatuses,
   docxMime,
@@ -75,6 +78,25 @@ const itemEnvelopeSchema = z
     success: z.literal(true),
     message: z.string(),
     data: myApplicationSchema,
+  })
+  .strict()
+
+const submittedApplicationSchema = z
+  .object({
+    id: z.uuid(),
+    jobId: z.uuid(),
+    cvId: z.uuid(),
+    coverLetter: z.string().nullable(),
+    status: z.enum(backendStatuses),
+    submittedAt: z.string(),
+  })
+  .strict()
+
+const submitEnvelopeSchema = z
+  .object({
+    success: z.literal(true),
+    message: z.string(),
+    data: submittedApplicationSchema,
   })
   .strict()
 
@@ -165,5 +187,47 @@ export async function getMyApplicationDetail(id: string): Promise<MyApplication 
       return null
     }
     throw error
+  }
+}
+
+export async function getMyApplicationForJob(
+  jobId: string,
+): Promise<MyApplication | null> {
+  const applications = await listAllMyApplications()
+  return applications.find((application) => application.jobId === jobId) ?? null
+}
+
+export interface SubmittedApplication {
+  id: string
+  jobId: string
+  cvId: string
+  coverLetter: string | null
+  status: ApplicationStatus
+  submittedAt: string
+}
+
+export async function submitJobApplication(input: {
+  jobId: string
+  cvId: string
+  coverLetter?: string
+}): Promise<SubmittedApplication> {
+  const coverLetter = input.coverLetter?.trim()
+  const { body } = await apiRequest(
+    '/api/applications',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        jobId: input.jobId,
+        cvId: input.cvId,
+        coverLetter: coverLetter || null,
+      }),
+    },
+    accessToken(),
+    serviceName,
+  )
+  const remote = parse(body, submitEnvelopeSchema).data
+  return {
+    ...remote,
+    status: fromBackendStatus[remote.status],
   }
 }

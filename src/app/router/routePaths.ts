@@ -11,6 +11,7 @@ export const routePaths = {
   applicant: {
     dashboard: '/applicant/dashboard',
     jobs: '/applicant/jobs',
+    jobDetail: '/applicant/jobs/:id',
     savedJobs: '/applicant/jobs/saved',
     applications: '/applicant/applications',
     applicationDetail: '/applicant/applications/:id',

@@ -4,9 +4,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { authSessionStorageKey } from '../../auth/api/authApi'
 import { canCancelApplication } from '../utils/applicationStatus'
-import { getMyApplicationDetail, listAllMyApplications } from './myApplicationsApi'
+import {
+  getMyApplicationDetail,
+  getMyApplicationForJob,
+  listAllMyApplications,
+  submitJobApplication,
+} from './myApplicationsApi'
 
 const applicationId = '00000000-0000-4000-8000-000000000042'
+const jobId = '10000000-0000-4000-8000-000000000042'
+const cvId = '20000000-0000-4000-8000-000000000042'
 
 function remoteApplication(index: number, status = 'TERKIRIM') {
   return {
@@ -108,6 +115,73 @@ describe('my applications API', () => {
       /\/api\/applications\/00000000-0000-4000-8000-000000000042$/,
     )
     expect(application?.status).toBe('interview')
+  })
+
+  it('finds an existing application by job id', async () => {
+    mockFetch(() => listResponse([remoteApplication(42)], 1, 1))
+
+    const application = await getMyApplicationForJob('job-1')
+
+    expect(application?.id).toBe(applicationId)
+  })
+
+  it('submits an application with the session token and existing backend contract', async () => {
+    const fetchMock = mockFetch(() =>
+      jsonResponse(
+        {
+          success: true,
+          message: 'Lamaran berhasil dikirim.',
+          data: {
+            id: applicationId,
+            jobId,
+            cvId,
+            coverLetter: 'Saya cocok untuk posisi ini.',
+            status: 'TERKIRIM',
+            submittedAt: '2026-11-29T15:00:00.000Z',
+          },
+        },
+        201,
+      ),
+    )
+
+    const application = await submitJobApplication({
+      jobId,
+      cvId,
+      coverLetter: '  Saya cocok untuk posisi ini.  ',
+    })
+
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(String(url)).toMatch(/\/api\/applications$/)
+    expect(init?.method).toBe('POST')
+    expect(new Headers(init?.headers).get('Authorization')).toBe(
+      'Bearer test-access-token',
+    )
+    expect(JSON.parse(String(init?.body))).toEqual({
+      jobId,
+      cvId,
+      coverLetter: 'Saya cocok untuk posisi ini.',
+    })
+    expect(application).toMatchObject({
+      id: applicationId,
+      status: 'submitted',
+    })
+  })
+
+  it('shows the backend duplicate-application message', async () => {
+    mockFetch(() =>
+      jsonResponse(
+        {
+          success: false,
+          message: 'Lamaran untuk lowongan ini sudah pernah dikirim.',
+          errors: null,
+        },
+        409,
+      ),
+    )
+
+    await expect(submitJobApplication({ jobId, cvId })).rejects.toThrow(
+      'Lamaran untuk lowongan ini sudah pernah dikirim.',
+    )
   })
 
   it.each([404, 400])('returns null when the backend answers %i', async (status) => {

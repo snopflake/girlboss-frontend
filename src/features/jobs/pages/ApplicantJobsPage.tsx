@@ -254,7 +254,7 @@ export default function ApplicantJobsPage() {
                           Status: {job.status === 'ACTIVE' ? 'Aktif' : job.status}
                         </span>
                         <Link
-                          to={`/jobs/${job.id}`}
+                          to={`/applicant/jobs/${job.id}`}
                           className={styles.detailLink}
                         >
                           Lihat Detail

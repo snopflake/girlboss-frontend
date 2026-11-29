@@ -65,6 +65,10 @@ export function AppRouter() {
                 element={<ApplicantJobsPage />}
               />
               <Route
+                path={routePaths.applicant.jobDetail}
+                element={<JobDetailPage audience="applicant" />}
+              />
+              <Route
                 path={routePaths.applicant.savedJobs}
                 element={<SavedJobsPage />}
               />
