@@ -1,0 +1,244 @@
+
+.container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px 60px;
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 28px;
+  color: #85808a;
+  font-size: 13px;
+}
+
+.breadcrumb a,
+.backLink {
+  color: #d9468f;
+  text-decoration: none;
+}
+
+.breadcrumb a:hover,
+.backLink:hover {
+  text-decoration: underline;
+}
+
+.header {
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #d9468f;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.header h1 {
+  margin: 0 0 10px;
+  color: #29232d;
+  font-size: 30px;
+}
+
+.header > p:last-child {
+  margin: 0;
+  color: #77717c;
+  line-height: 1.6;
+}
+
+.card {
+  padding: 28px;
+  border: 1px solid #eee5eb;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 20px rgb(40 20 35 / 5%);
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.cardHeader h2 {
+  margin: 0 0 6px;
+  color: #29232d;
+  font-size: 20px;
+}
+
+.cardHeader p {
+  margin: 0;
+  color: #85808a;
+  font-size: 14px;
+}
+
+.status {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.draft {
+  color: #986b14;
+  background: #fff4d6;
+}
+
+.active {
+  color: #238451;
+  background: #e3f7ec;
+}
+
+.closed {
+  color: #77717c;
+  background: #eeeef0;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field label {
+  color: #39323d;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 13px;
+  border: 1px solid #ded6de;
+  border-radius: 9px;
+  background: #fff;
+  color: #29232d;
+  font: inherit;
+  outline: none;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: #d9468f;
+  box-shadow: 0 0 0 3px rgb(217 70 143 / 10%);
+}
+
+.requiredNote {
+  margin: -8px 0 0;
+  color: #85808a;
+  font-size: 12px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #eee5eb;
+}
+
+.cancelButton,
+.actions button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cancelButton {
+  border: 1px solid #ded6de;
+  color: #625966;
+  background: #fff;
+}
+
+.actions button {
+  border: none;
+  color: #fff;
+  background: #d9468f;
+}
+
+.actions button:hover {
+  background: #c7357e;
+}
+
+.actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.alertError,
+.alertSuccess,
+.info {
+  margin-bottom: 18px;
+  padding: 13px 15px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+
+.alertError {
+  color: #b42318;
+  background: #fff0ee;
+}
+
+.alertSuccess {
+  color: #18794e;
+  background: #e8f8ef;
+}
+
+.info {
+  color: #625966;
+  background: #f7f3f6;
+}
+
+.backLink {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 24px 16px 40px;
+  }
+
+  .card {
+    padding: 20px 16px;
+  }
+
+  .header h1 {
+    font-size: 25px;
+  }
+
+  .cardHeader {
+    flex-direction: column;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+  }
+
+  .cancelButton,
+  .actions button {
+    width: 100%;
+  }
+}
